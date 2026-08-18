@@ -14,16 +14,16 @@ func (s *Service) RegisterStaffMember(ctx context.Context, meta RequestMeta, nam
 	if err := operator.Validate(); err != nil {
 		return domain.StaffMember{}, err
 	}
-	repo, ok := s.repo.(interface {
-		CreateStaffMemberOutsideTransaction(context.Context, domain.StaffMember) error
-	})
-	if !ok {
-		return domain.StaffMember{}, fmt.Errorf("operator repository unavailable")
-	}
-	if err := repo.CreateStaffMemberOutsideTransaction(ctx, operator); err != nil {
-		return domain.StaffMember{}, fmt.Errorf("register operator: %w", err)
-	}
 	err := s.repo.InTx(ctx, func(tx repository.Repository) error {
+		repo, ok := tx.(interface {
+			CreateStaffMember(context.Context, domain.StaffMember) error
+		})
+		if !ok {
+			return fmt.Errorf("operator repository unavailable")
+		}
+		if err := repo.CreateStaffMember(ctx, operator); err != nil {
+			return fmt.Errorf("register operator: %w", err)
+		}
 		return tx.WriteAudit(ctx, audit(meta, "operator", operator.ID, "create", "success", nil))
 	})
 	if err != nil {

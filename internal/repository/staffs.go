@@ -12,13 +12,6 @@ import (
 func (p *Postgres) CreateStaffMember(ctx context.Context, operator domain.StaffMember) error {
 	return createStaffMember(ctx, p.pool, operator)
 }
-
-func (p *Postgres) CreateStaffMemberOutsideTransaction(ctx context.Context, operator domain.StaffMember) error {
-	if err := operator.Validate(); err != nil {
-		return err
-	}
-	return createStaffMember(ctx, p.pool, operator)
-}
 func (t *transaction) CreateStaffMember(ctx context.Context, operator domain.StaffMember) error {
 	return createStaffMember(ctx, t.tx, operator)
 }
